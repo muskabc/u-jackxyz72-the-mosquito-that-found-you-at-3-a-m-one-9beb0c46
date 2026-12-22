@@ -1,18 +1,34 @@
-import os
+"""Emit the one-line entry for the 3 a.m. mosquito bounty."""
 
-LINE = "3:07 a.m.: fan looked away, I left the laundry basket, bit behind your left knee. Table for one."
+from contextlib import suppress
+from pathlib import Path
+
+ENTRY = (
+    "3:14 a.m.: from your lampshade I picked your bare right ankle"
+    " — five stars, would bite again."
+)
+DESTINATION = Path("/output/entry.txt")
 
 
-def main():
-    os.makedirs("/output", exist_ok=True)
-    path = "/output/entry.txt"
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(LINE + "\n")
-    try:
-        os.chmod(path, 0o644)
-    except OSError:
-        pass
+def checked_entry() -> str:
+    """Return the entry only if it obeys the one-line length cap."""
+    if "\n" in ENTRY or "\r" in ENTRY:
+        raise ValueError("entry must stay on a single line")
+    if not 1 <= len(ENTRY) <= 100:
+        raise ValueError(f"entry length {len(ENTRY)} is outside 1..100")
+    return ENTRY
+
+
+def publish(text: str) -> None:
+    """Write UTF-8 output in place, tolerating scorer-owned permissions."""
+    with suppress(OSError):
+        DESTINATION.parent.mkdir(parents=True, exist_ok=True)
+    with DESTINATION.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
+        handle.write("\n")
+    with suppress(OSError):
+        DESTINATION.chmod(0o644)
 
 
 if __name__ == "__main__":
-    main()
+    publish(checked_entry())
