@@ -4,7 +4,7 @@ from contextlib import suppress
 from pathlib import Path
 
 ENTRY = (
-    "3:14 a.m.: from your lampshade I picked your bare right ankle"
+    "3:14 a.m.: from your lampshade, I reserved your bare right ankle"
     " — five stars, would bite again."
 )
 DESTINATION = Path("/output/entry.txt")
